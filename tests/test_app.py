@@ -1,0 +1,69 @@
+import json
+import re
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+POLICY = {
+    "named_insured": "Maple Street Bakery LLC", "premium": "$4,000", "effective_date": "01/01/2025", "expiry_date": "01/01/2026",
+    "coverages": [{"name": "General Liability", "limit": "$1,000,000", "deductible": "$500"}],
+    "endorsements": ["Water Backup"], "exclusions": [],
+}
+
+
+@pytest.fixture
+def client(monkeypatch):
+    monkeypatch.setenv("POLICYDIFF_EXTRACTOR", "fake")
+    return TestClient(app)
+
+
+def sid_of(response):
+    return re.search(r"s=([\w-]+)", str(response.url)).group(1)
+
+
+def test_home_page_has_both_slots_and_both_ways_in(client):
+    html = client.get("/").text
+    assert "Old policy" in html and "New policy" in html
+    assert html.count("Enter manually") == 2 and html.count("Upload photo or PDF") == 2
+
+
+def test_upload_lands_in_editable_form_then_compare(client):
+    home = client.get("/")
+    sid = sid_of(home) if "s=" in str(home.url) else re.search(r'name="s" value="([\w-]+)"', home.text).group(1)
+    upload = client.post("/slot/old/upload", data={"s": sid}, files={"file": ("old.json", json.dumps(POLICY))})
+    assert "We read this from your file" in upload.text
+    assert 'value="Maple Street Bakery LLC"' in upload.text
+
+    changed = dict(POLICY, premium="$5,000")
+    client.post("/slot/new/save", data={
+        "s": sid, "named_insured": changed["named_insured"], "premium": changed["premium"],
+        "effective_date": "01/01/2026", "expiry_date": "01/01/2027",
+        "cov_name": ["General Liability", ""], "cov_limit": ["$500,000", ""], "cov_deductible": ["$500", ""],
+        "endorsements": "", "exclusions": "Mold",
+    })
+    client.post("/slot/old/save", data={
+        "s": sid, "named_insured": POLICY["named_insured"], "premium": POLICY["premium"],
+        "effective_date": "01/01/2025", "expiry_date": "01/01/2026",
+        "cov_name": ["General Liability"], "cov_limit": ["$1,000,000"], "cov_deductible": ["$500"],
+        "endorsements": "Water Backup", "exclusions": "",
+    })
+    result = client.get(f"/result?s={sid}").text
+    assert "need your attention" in result
+    assert "Lower limit: General Liability" in result
+    assert "Endorsement removed: Water Backup" in result
+    assert "New exclusion: Mold" in result
+
+
+def test_upload_without_extractor_explains_manual_entry(monkeypatch):
+    monkeypatch.delenv("POLICYDIFF_EXTRACTOR", raising=False)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    page = TestClient(app).post("/slot/old/upload", data={"s": "abc"}, files={"file": ("a.pdf", b"%PDF-")})
+    assert "Enter manually" in page.text and "isn't switched on" in page.text
+
+
+def test_result_without_both_policies_goes_home(client):
+    page = client.get("/result?s=nothing-here")
+    assert "Compare two policies" in page.text

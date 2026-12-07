@@ -1,0 +1,91 @@
+import secrets
+from pathlib import Path
+
+from fastapi import FastAPI, File, Form, Request, UploadFile
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+
+from .compare import compare_policies
+from .extract import ExtractionError, get_extractor
+from .models import clean_policy, empty_policy
+
+HERE = Path(__file__).parent
+MAX_UPLOAD = 15 * 1024 * 1024
+SLOTS = {"old": "Old policy", "new": "New policy"}
+
+app = FastAPI(title="policydiff")
+app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
+templates = Jinja2Templates(directory=HERE / "templates")
+
+# shortcut: sessions live in memory, one local user; move to a database if this ever serves more than one agency
+SESSIONS = {}
+
+
+def _session(sid):
+    return SESSIONS.setdefault(sid or secrets.token_urlsafe(6), {})
+
+
+def _home(sid, notice=""):
+    target = f"/?s={sid}"
+    return RedirectResponse(target + (f"&notice={notice}" if notice else ""), status_code=303)
+
+
+@app.get("/")
+def home(request: Request, s: str = "", notice: str = ""):
+    sid = s if s in SESSIONS else secrets.token_urlsafe(6)
+    session = _session(sid)
+    return templates.TemplateResponse(request, "home.html", {
+        "sid": sid, "slots": SLOTS, "policies": session, "notice": notice,
+        "can_read_files": get_extractor() is not None,
+    })
+
+
+@app.post("/slot/{which}/upload")
+async def upload(which: str, s: str = Form(...), file: UploadFile = File(...)):
+    session = _session(s)
+    extractor = get_extractor()
+    data = await file.read(MAX_UPLOAD + 1)
+    if extractor is None:
+        return _home(s, "no_key")
+    if not data or len(data) > MAX_UPLOAD:
+        return _home(s, "bad_file")
+    try:
+        session[which] = {"policy": extractor.extract(data), "auto": True}
+    except ExtractionError:
+        return _home(s, "bad_file")
+    except Exception:
+        return _home(s, "read_failed")
+    return RedirectResponse(f"/slot/{which}/edit?s={s}", status_code=303)
+
+
+@app.get("/slot/{which}/edit")
+def edit(request: Request, which: str, s: str):
+    entry = _session(s).get(which) or {"policy": empty_policy(), "auto": False}
+    return templates.TemplateResponse(request, "form.html", {
+        "sid": s, "which": which, "title": SLOTS[which], "policy": entry["policy"], "auto": entry["auto"],
+    })
+
+
+@app.post("/slot/{which}/save")
+async def save(request: Request, which: str):
+    form = await request.form()
+    sid = form["s"]
+    names, limits, deducts = (form.getlist(k) for k in ("cov_name", "cov_limit", "cov_deductible"))
+    raw = {k: form.get(k, "") for k in ("named_insured", "policy_number", "carrier", "effective_date", "expiry_date", "premium")}
+    raw["coverages"] = [{"name": n, "limit": l, "deductible": d} for n, l, d in zip(names, limits, deducts)]
+    for key in ("endorsements", "exclusions"):
+        raw[key] = form.get(key, "").splitlines()
+    _session(sid)[which] = {"policy": clean_policy(raw), "auto": False}
+    return _home(sid)
+
+
+@app.get("/result")
+def result(request: Request, s: str):
+    session = _session(s)
+    if "old" not in session or "new" not in session:
+        return _home(s)
+    report = compare_policies(session["old"]["policy"], session["new"]["policy"])
+    return templates.TemplateResponse(request, "result.html", {
+        "sid": s, "report": report, "old": session["old"]["policy"], "new": session["new"]["policy"],
+    })

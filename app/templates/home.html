@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Compare two policies</h1>
+<p class="lead">Add the old policy and the new one. We'll show you what changed.</p>
+
+{% if notice == "no_key" %}<p class="note">Reading files isn't switched on yet. You can still use <strong>Enter manually</strong>.</p>{% endif %}
+{% if notice == "bad_file" %}<p class="note">We couldn't open that file. Try a clear photo or a PDF, or enter it manually.</p>{% endif %}
+{% if notice == "read_failed" %}<p class="note">We couldn't read that file just now. Please try again or enter it manually.</p>{% endif %}
+
+<div class="slots">
+{% for key, label in slots.items() %}
+  <section class="card">
+    <h2>{{ label }}</h2>
+    {% if policies.get(key) %}
+      {% set p = policies[key].policy %}
+      <p class="ready"><span class="tick" aria-hidden="true">&#10003;</span> Ready</p>
+      <p>{{ p.named_insured or "No name yet" }}<br><span class="muted">{{ p.carrier }}{% if p.policy_number %} &middot; {{ p.policy_number }}{% endif %} &middot; {{ p.coverages|length }} coverage{{ "" if p.coverages|length == 1 else "s" }}</span></p>
+      <a class="button secondary" href="/slot/{{ key }}/edit?s={{ sid }}">Check or edit</a>
+    {% else %}
+      <form method="post" action="/slot/{{ key }}/upload" enctype="multipart/form-data" class="upload">
+        <input type="hidden" name="s" value="{{ sid }}">
+        <label class="button" for="file-{{ key }}">Upload photo or PDF</label>
+        <input id="file-{{ key }}" class="visually-hidden" type="file" name="file" accept="image/*,.heic,.heif,application/pdf" required>
+        <p class="muted busy" hidden>Reading your file&hellip; this can take up to a minute.</p>
+      </form>
+      <p class="or">or</p>
+      <a class="button secondary" href="/slot/{{ key }}/edit?s={{ sid }}">Enter manually</a>
+    {% endif %}
+  </section>
+{% endfor %}
+</div>
+
+{% if policies.get("old") and policies.get("new") %}
+  <a class="button big" href="/result?s={{ sid }}">Compare these policies</a>
+{% else %}
+  <p class="muted center">Add both policies to compare them.</p>
+{% endif %}
+
+<script>
+document.querySelectorAll(".upload input[type=file]").forEach(function (input) {
+  input.addEventListener("change", function () {
+    var form = input.form;
+    form.querySelector(".busy").hidden = false;
+    form.querySelector("label").setAttribute("aria-disabled", "true");
+    form.submit();
+  });
+});
+</script>
+{% endblock %}

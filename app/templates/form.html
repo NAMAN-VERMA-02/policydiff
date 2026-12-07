@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block body %}
+<a class="back" href="/?s={{ sid }}">&larr; Back</a>
+<h1>{{ title }}</h1>
+{% if auto %}<p class="note">We read this from your file. Please check it against the original and fix anything that looks wrong.</p>{% endif %}
+
+<form method="post" action="/slot/{{ which }}/save">
+  <input type="hidden" name="s" value="{{ sid }}">
+
+  <div class="field"><label for="named_insured">Who is insured</label><input id="named_insured" name="named_insured" value="{{ policy.named_insured }}" autocomplete="off"></div>
+  <div class="row">
+    <div class="field"><label for="carrier">Insurance company</label><input id="carrier" name="carrier" value="{{ policy.carrier }}" autocomplete="off"></div>
+    <div class="field"><label for="policy_number">Policy number</label><input id="policy_number" name="policy_number" value="{{ policy.policy_number }}" autocomplete="off"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="effective_date">Starts</label><input id="effective_date" name="effective_date" value="{{ policy.effective_date }}" placeholder="e.g. 01/15/2025"></div>
+    <div class="field"><label for="expiry_date">Ends</label><input id="expiry_date" name="expiry_date" value="{{ policy.expiry_date }}" placeholder="e.g. 01/15/2026"></div>
+  </div>
+  <div class="field"><label for="premium">Total premium</label><input id="premium" name="premium" value="{{ policy.premium }}" placeholder="e.g. $12,400" inputmode="decimal"></div>
+
+  <h2>What is covered</h2>
+  <p class="muted">Limits can be typed any way you like: $1,000,000 or 1M.</p>
+  <div id="coverages">
+    {% for c in policy.coverages + [{}, {}] %}
+    <div class="coverage">
+      <div class="field"><label>Coverage</label><input name="cov_name" value="{{ c.name }}" autocomplete="off"></div>
+      <div class="field"><label>Limit</label><input name="cov_limit" value="{{ c.limit }}" autocomplete="off"></div>
+      <div class="field"><label>Deductible</label><input name="cov_deductible" value="{{ c.deductible }}" autocomplete="off"></div>
+    </div>
+    {% endfor %}
+  </div>
+  <button type="button" class="button secondary" id="add-coverage">Add another coverage</button>
+
+  <h2>Extra cover added to the policy</h2>
+  <div class="field"><label for="endorsements">One per line</label><textarea id="endorsements" name="endorsements" rows="5">{{ policy.endorsements|join("\n") }}</textarea></div>
+
+  <h2>What is not covered</h2>
+  <div class="field"><label for="exclusions">One per line</label><textarea id="exclusions" name="exclusions" rows="5">{{ policy.exclusions|join("\n") }}</textarea></div>
+
+  <button class="button big" type="submit">Save</button>
+</form>
+
+<script>
+document.getElementById("add-coverage").addEventListener("click", function () {
+  var rows = document.querySelectorAll(".coverage");
+  var copy = rows[rows.length - 1].cloneNode(true);
+  copy.querySelectorAll("input").forEach(function (i) { i.value = ""; });
+  rows[rows.length - 1].after(copy);
+  copy.querySelector("input").focus();
+});
+</script>
+{% endblock %}

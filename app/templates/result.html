@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}What changed{% endblock %}
+{% block body %}
+<a class="back" href="/?s={{ sid }}">&larr; Back</a>
+{% set lines = report.summary %}
+{% set reds = report.changes|selectattr("level", "equalto", "red")|list %}
+<section class="summary {{ 'is-red' if reds else 'is-green' }}" aria-live="polite">
+  <h1>{{ lines[0] }}</h1>
+  <p>{{ lines[1] }}</p>
+  <p>{{ lines[2] }}</p>
+</section>
+
+{% set groups = [
+  ("red", "Needs your attention", "Less cover, or it costs more."),
+  ("green", "Better for your client", "More cover, or it costs less."),
+  ("grey", "Just wording", "Nothing important changed here."),
+] %}
+{% for level, heading, hint in groups %}
+  {% set items = report.changes|selectattr("level", "equalto", level)|list %}
+  {% if items %}
+  <section class="group {{ level }}">
+    <h2>{{ heading }} <span class="count">{{ items|length }}</span></h2>
+    <p class="muted">{{ hint }}</p>
+    <ul>
+    {% for c in items %}
+      <li><strong>{{ c.title }}</strong>{% if c.detail %}<br><span>{{ c.detail }}</span>{% endif %}</li>
+    {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+{% endfor %}
+
+{% if not report.changes %}<p class="center">These two policies match on everything we compared.</p>{% endif %}
+{% if report.unchanged_coverages %}<p class="muted center">{{ report.unchanged_coverages }} coverage{{ "" if report.unchanged_coverages == 1 else "s" }} stayed exactly the same.</p>{% endif %}
+
+<p class="muted small">Compared: {{ old.named_insured or "old policy" }} ({{ old.effective_date }} to {{ old.expiry_date }}) with {{ new.named_insured or "new policy" }} ({{ new.effective_date }} to {{ new.expiry_date }}). Always check against the original documents before advising a client.</p>
+{% endblock %}
