@@ -1,0 +1,77 @@
+{
+ "file": "wake_gl.pdf",
+ "source": "https://s3.us-west-2.amazonaws.com/wakegov.com.if-us-west-2/prod/documents/2021-11/21-095_addenda_1_gl_dec.pdf",
+ "kind": "real policy declarations published by a county government (Wake County, NC bid addendum)",
+ "notes": "A real executed policy, not a specimen. Medical expense is printed as 'N/A - No Coverage'.",
+ "policy": {
+  "named_insured": "COUNTY OF WAKE",
+  "policy_number": "GLE4056889",
+  "carrier": "Safety National Casualty Corporation",
+  "effective_date": "06/01/2021",
+  "expiry_date": "06/01/2022",
+  "premium": "$65,533",
+  "coverages": [
+   {
+    "name": "Each Occurrence Limit",
+    "limit": "$2,000,000",
+    "deductible": ""
+   },
+   {
+    "name": "Damage to Premises Rented to You Limit",
+    "limit": "$500,000",
+    "deductible": ""
+   },
+   {
+    "name": "Medical Expense Limit",
+    "limit": "N/A - No Coverage",
+    "deductible": ""
+   },
+   {
+    "name": "Personal & Advertising Injury Limit",
+    "limit": "$2,000,000",
+    "deductible": ""
+   },
+   {
+    "name": "General Aggregate Limit",
+    "limit": "$4,000,000",
+    "deductible": ""
+   },
+   {
+    "name": "Products/Completed Operations Aggregate Limit",
+    "limit": "$4,000,000",
+    "deductible": ""
+   }
+  ],
+  "endorsements": [
+   "Amended Definition Of Bodily Injury",
+   "Cap On Losses from Certified Acts of Terrorism",
+   "Co-Employee Exclusion Deleted",
+   "Common Policy Change Endorsement",
+   "Deletion Of Premium Audit Condition",
+   "Designated Additional Insured",
+   "Earlier Notice Of Cancellation Provided By Us",
+   "Employee Benefits Liability Coverage With Self-Insured Retention",
+   "Governmental Subdivisions",
+   "Self-Insured Retention Endorsement",
+   "Special Notice Of Cancellation Service Provided To Specified",
+   "Unintentional Failure To Disclose Hazards Or Occurrences",
+   "Waiver Of Transfer Of Rights Of Recovery Against Others",
+   "North Carolina Changes - Cancellation And Nonrenewal"
+  ],
+  "exclusions": [
+   "Asbestos Exclusion",
+   "ERISA Exclusion",
+   "Employment-Related Practices Exclusion",
+   "Exclusion - Access or Disclosure of Confidential or Personal Information",
+   "Exclusion - Coverage C - Medical Payments",
+   "Exclusion - Failure To Supply",
+   "Exclusion - Injury To Volunteer Firefighters",
+   "Exclusion - Law Enforcement Activities",
+   "Fungi Or Bacteria Exclusion",
+   "Lead Contamination Exclusion",
+   "Nuclear Energy Liability Exclusion Endorsement (Broad Form)",
+   "Silica Or Silica-Related Dust Exclusion",
+   "Total Pollution Exclusion With A Building Heating Cooling and Dehumidifying Equipment Exception"
+  ]
+ }
+}

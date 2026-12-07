@@ -1,0 +1,35 @@
+{
+ "file": "wv_brim_property.pdf",
+ "source": "https://brim.wv.gov/media/43/download?inline",
+ "kind": "real excess property policy declarations published by a state agency (West Virginia BRIM)",
+ "notes": "A real executed policy, not a specimen. Deductible is 'as per the controlling underlying policy'. Exclusion = form title says Exclusion.",
+ "policy": {
+  "named_insured": "State of West Virginia",
+  "policy_number": "BRPSLPTWV011100_080146_01",
+  "carrier": "Texas Insurance Company",
+  "effective_date": "July 1, 2023",
+  "expiry_date": "July 1, 2024",
+  "premium": "$70,000",
+  "coverages": [
+   {
+    "name": "Real and Personal Property and Business Interruption",
+    "limit": "$5,000,000 part of $25,000,000 per Occurrence Excess of $150,000,000 per Occurrence",
+    "deductible": "As per the controlling underlying policy"
+   }
+  ],
+  "endorsements": [
+   "Sublimits of Liability Definition",
+   "Minimum Earned Premium Endorsement"
+  ],
+  "exclusions": [
+   "Microorganism Exclusion Endorsement",
+   "Communicable Disease Exclusion Endorsement",
+   "Nuclear, Radioactive, Biological or Chemical Materials Exclusion Endorsement",
+   "Property Cyber and Data Exclusion Endorsement",
+   "Pollution Exclusion Endorsement",
+   "War and Terrorism Exclusion Endorsement",
+   "Sanction Limitation and Exclusion Endorsement",
+   "Land Water and Air Exclusion Endorsement"
+  ]
+ }
+}

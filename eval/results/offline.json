@@ -1,0 +1,195 @@
+{
+ "chubb_bop": {
+  "scalars": [
+   [
+    "named_insured",
+    true
+   ],
+   [
+    "policy_number",
+    true
+   ],
+   [
+    "carrier",
+    true
+   ],
+   [
+    "effective_date",
+    true
+   ],
+   [
+    "expiry_date",
+    true
+   ],
+   [
+    "premium",
+    true
+   ]
+  ],
+  "cov_found": 15,
+  "cov_total": 17,
+  "values_found": 27,
+  "values_total": 27,
+  "endorsements": [
+   18,
+   18
+  ],
+  "exclusions": [
+   5,
+   6
+  ],
+  "chars_sent": 120000
+ },
+ "homeowners_sample_dec": {
+  "scalars": [
+   [
+    "named_insured",
+    true
+   ],
+   [
+    "policy_number",
+    true
+   ],
+   [
+    "carrier",
+    true
+   ],
+   [
+    "effective_date",
+    true
+   ],
+   [
+    "expiry_date",
+    true
+   ],
+   [
+    "premium",
+    true
+   ]
+  ],
+  "cov_found": 3,
+  "cov_total": 8,
+  "values_found": 10,
+  "values_total": 11,
+  "endorsements": [
+   0,
+   1
+  ],
+  "exclusions": [
+   0,
+   0
+  ],
+  "chars_sent": 3742
+ },
+ "swinerton_ironshore_gl": {
+  "scalars": [
+   [
+    "named_insured",
+    true
+   ],
+   [
+    "policy_number",
+    true
+   ],
+   [
+    "carrier",
+    true
+   ],
+   [
+    "effective_date",
+    true
+   ],
+   [
+    "expiry_date",
+    true
+   ]
+  ],
+  "cov_found": 6,
+  "cov_total": 6,
+  "values_found": 6,
+  "values_total": 6,
+  "chars_sent": 5040
+ },
+ "wake_gl": {
+  "scalars": [
+   [
+    "named_insured",
+    true
+   ],
+   [
+    "policy_number",
+    true
+   ],
+   [
+    "carrier",
+    true
+   ],
+   [
+    "effective_date",
+    true
+   ],
+   [
+    "expiry_date",
+    true
+   ],
+   [
+    "premium",
+    true
+   ]
+  ],
+  "cov_found": 6,
+  "cov_total": 6,
+  "values_found": 6,
+  "values_total": 6,
+  "endorsements": [
+   11,
+   14
+  ],
+  "exclusions": [
+   10,
+   13
+  ],
+  "chars_sent": 5740
+ },
+ "wv_brim_property": {
+  "scalars": [
+   [
+    "named_insured",
+    true
+   ],
+   [
+    "policy_number",
+    true
+   ],
+   [
+    "carrier",
+    true
+   ],
+   [
+    "effective_date",
+    true
+   ],
+   [
+    "expiry_date",
+    true
+   ],
+   [
+    "premium",
+    true
+   ]
+  ],
+  "cov_found": 1,
+  "cov_total": 1,
+  "values_found": 2,
+  "values_total": 2,
+  "endorsements": [
+   2,
+   2
+  ],
+  "exclusions": [
+   8,
+   8
+  ],
+  "chars_sent": 51361
+ }
+}

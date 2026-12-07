@@ -1,0 +1,129 @@
+{
+ "file": "chubb_bop.pdf",
+ "source": "https://studio.chubb.com/connect/files/NA_BOP_Sample.pdf",
+ "kind": "carrier sample (Chubb Businessowners declarations)",
+ "notes": "Labelled from the rendered page images (the Building row has no deductible; the $1,000 sits on the Business Personal Property row).",
+ "policy": {
+  "named_insured": "STEPHENSON'S FLOWERS AND GIFTS",
+  "policy_number": "D95578524",
+  "carrier": "ACE Property And Casualty Insurance Company",
+  "effective_date": "04-30-2020",
+  "expiry_date": "04-30-2021",
+  "premium": "$2,260.00",
+  "coverages": [
+   {
+    "name": "Business Income and Extra Expense",
+    "limit": "Actual Loss Sustained",
+    "deductible": "72 hours"
+   },
+   {
+    "name": "Building",
+    "limit": "$244,525",
+    "deductible": ""
+   },
+   {
+    "name": "Business Personal Property",
+    "limit": "$100,000",
+    "deductible": "$1,000"
+   },
+   {
+    "name": "Equipment Breakdown Protection Coverage",
+    "limit": "Included",
+    "deductible": "72 hours/$1,000"
+   },
+   {
+    "name": "Employee Dishonesty",
+    "limit": "$5,000",
+    "deductible": ""
+   },
+   {
+    "name": "Business Income From Dependent Properties",
+    "limit": "$5,000",
+    "deductible": "$1,000"
+   },
+   {
+    "name": "Outdoor Property",
+    "limit": "$2,500",
+    "deductible": "$1,000"
+   },
+   {
+    "name": "Valuable Papers And Records",
+    "limit": "$10,000",
+    "deductible": "$1,000"
+   },
+   {
+    "name": "Accounts Receivable",
+    "limit": "$10,000",
+    "deductible": "$1,000"
+   },
+   {
+    "name": "Specified Business Personal Property Temporarily Away From Premises",
+    "limit": "$0",
+    "deductible": "$1,000"
+   },
+   {
+    "name": "Liability and Medical Expenses",
+    "limit": "$1,000,000",
+    "deductible": ""
+   },
+   {
+    "name": "Other than Products/Completed Operations Aggregate",
+    "limit": "$2,000,000",
+    "deductible": ""
+   },
+   {
+    "name": "Products/Completed Operations Aggregate",
+    "limit": "$2,000,000",
+    "deductible": ""
+   },
+   {
+    "name": "Damage to Premises Rented to You",
+    "limit": "$1,000,000",
+    "deductible": ""
+   },
+   {
+    "name": "Medical Expense",
+    "limit": "$5,000",
+    "deductible": ""
+   },
+   {
+    "name": "Privacy Liability",
+    "limit": "$25,000",
+    "deductible": "$1,000"
+   },
+   {
+    "name": "Data Breach Fund",
+    "limit": "$10,000",
+    "deductible": "$1,000"
+   }
+  ],
+  "endorsements": [
+   "Privacy Liability and Data Breach Fund Endorsement",
+   "Employment-Related Practices Liability Endorsement",
+   "Businessowners Liability Enhancements Endorsement",
+   "Employee Dishonesty & Employee Benefits (ERISA Coverage)",
+   "Hired Auto and Non-Owned Auto Liability",
+   "Protective Safeguards",
+   "Water Back-up and Sump Overflow",
+   "Employee Benefits Liability Coverage",
+   "Calculation of Premium",
+   "Electronic Data Liability - Limited Coverage",
+   "Amendment of Insured Contract Definition",
+   "Business Income and Extra Expense - Revised Period of Indemnity",
+   "Florist Errors and Omissions Liability Endorsement",
+   "Businessowner Property Enhancements",
+   "Trade or Economic Sanctions Endorsement",
+   "Period of Restoration Definition - Waiting Period Amended",
+   "Pennsylvania Changes",
+   "Pennsylvania Changes - Defense Costs"
+  ],
+  "exclusions": [
+   "Exclusion-Genetically Modified Organisms",
+   "Pollution Organic Pathogen Silica Asbestos and Lead Exclusion with Hostile Fire and Human Food Product Exceptions",
+   "Opioids Goods or Products Exclusion - Total",
+   "Exclusion - Silica or Silica-Related Dust",
+   "Communicable or Infectious Diseases Exclusion - Total",
+   "Marijuana Exclusion"
+  ]
+ }
+}

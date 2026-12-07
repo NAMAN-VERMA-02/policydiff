@@ -1,0 +1,48 @@
+{
+ "file": "swinerton_gl.pdf",
+ "source": "https://swinerton.com/Subcontractors_Docs/General%20Liabilities.pdf",
+ "kind": "carrier sample declarations (Ironshore CGL, stamped SAMPLE), hosted by a contractor",
+ "notes": "Placeholders are labelled as printed. Premium and the endorsement/exclusion lists are null (not scored): the declarations page shows no premium or forms schedule.",
+ "policy": {
+  "named_insured": "COMPANY NAME",
+  "policy_number": "xxxxxxxxx",
+  "carrier": "Ironshore Specialty Insurance Company",
+  "effective_date": "9/10/2016",
+  "expiry_date": "9/10/2017",
+  "premium": null,
+  "coverages": [
+   {
+    "name": "Each Occurrence Limit",
+    "limit": "$1,000,000",
+    "deductible": ""
+   },
+   {
+    "name": "Damage to Premises Rented to You Limit",
+    "limit": "$50,000",
+    "deductible": ""
+   },
+   {
+    "name": "Medical Expense Limit",
+    "limit": "$5,000",
+    "deductible": ""
+   },
+   {
+    "name": "Personal & Advertising Injury Limit",
+    "limit": "$1,000,000",
+    "deductible": ""
+   },
+   {
+    "name": "General Aggregate Limit",
+    "limit": "$2,000,000",
+    "deductible": ""
+   },
+   {
+    "name": "Products/Completed Operations Aggregate Limit",
+    "limit": "$2,000,000",
+    "deductible": ""
+   }
+  ],
+  "endorsements": null,
+  "exclusions": null
+ }
+}
