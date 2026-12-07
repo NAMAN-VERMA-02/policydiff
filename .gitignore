@@ -1,0 +1,6 @@
+.venv/
+.tmp/
+__pycache__/
+.pytest_cache/
+eval/results/live.json
+.claude/
