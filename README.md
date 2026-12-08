@@ -15,7 +15,7 @@ $env:GEMINI_API_KEY = "..."      # needed only for reading photos and PDFs (ANTH
 
 Open http://127.0.0.1:8000. Without a key the app still works through **Enter manually**. For a key-free demo of the upload path, set `POLICYDIFF_EXTRACTOR=fake` (uploads return a fixed sample policy, or the contents of a JSON file).
 
-Tests: `.venv\Scripts\python -m pytest` (59 tests, all offline).
+Tests: `.venv\Scripts\python -m pytest` (62 tests, all offline).
 
 ## How it works
 
@@ -32,7 +32,7 @@ flowchart LR
     G --> H[Result page<br/>summary + red / green / grey]
 ```
 
-1. **Reading.** Text PDFs go through `pdfplumber`; if a PDF has almost no text it is treated as a scan and its first 8 pages are sent as images. Photos are converted to JPEG (HEIC via `pillow-heif`) and shrunk. The model must answer through a `record_policy` tool whose input schema is the policy shape, so the output is always structured JSON. At most 120,000 characters of a PDF are sent.
+1. **Reading.** Text PDFs go through `pdfplumber`; if a PDF has almost no text it is treated as a scan and its first 20 pages are sent as images. Photos are converted to JPEG (HEIC via `pillow-heif`) and shrunk. The model must answer through a `record_policy` tool whose input schema is the policy shape, so the output is always structured JSON. At most 120,000 characters of a PDF are sent.
 2. **Checking.** Whatever was read, including a manual entry, lands in the same editable form. Nothing is compared until the user saves both policies.
 3. **Comparing** (`app/compare.py`, `app/money.py`):
    - Money is parsed from `$1,000,000`, `1M`, `1.5MM`, `500k`, `1 million`, `$1M / $2M`, percentages. Equal amounts written differently are not a change.
@@ -84,6 +84,8 @@ Where it falls short: 5 of the 7 misses in coverage names are the homeowners sam
 
 - Sessions live in memory; restarting the server forgets them.
 - The Claude extractor has been tested only with a stubbed client. The Gemini one has run live (above) and retries on 429/500/503.
-- Only the first 8 pages of a scanned PDF are read.
+- Only the first 20 pages of a scanned PDF are read; anything after that is silently missing, and a missing endorsement or exclusion shows up as a false "removed" or "new" item. Check the form against the original.
+- Reading a client policy sends its full text or images to the Gemini or Claude API. Free Gemini API keys may let Google use the content to improve its products (check the current terms); use a paid key or the Claude API before putting real client data through it.
+- The comparison has only been tested on made-up pairs, never on a real expiring and renewal pair from an agency.
 - Matching coverages by name will not link two different names for the same thing (for example "Contents" and "Personal Property"); they show as one dropped and one new coverage, both visible.
 - Not legal or professional advice; the result page tells the user to check the original documents.

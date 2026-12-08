@@ -1,7 +1,7 @@
 import secrets
 from pathlib import Path
 
-from fastapi import FastAPI, File, Form, Request, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -20,6 +20,12 @@ templates = Jinja2Templates(directory=HERE / "templates")
 
 # shortcut: sessions live in memory, one local user; move to a database if this ever serves more than one agency
 SESSIONS = {}
+
+
+def _slot(which):
+    if which not in SLOTS:
+        raise HTTPException(404)
+    return which
 
 
 def _session(sid):
@@ -43,6 +49,7 @@ def home(request: Request, s: str = "", notice: str = ""):
 
 @app.post("/slot/{which}/upload")
 async def upload(which: str, s: str = Form(...), file: UploadFile = File(...)):
+    _slot(which)
     session = _session(s)
     extractor = get_extractor()
     data = await file.read(MAX_UPLOAD + 1)
@@ -61,6 +68,7 @@ async def upload(which: str, s: str = Form(...), file: UploadFile = File(...)):
 
 @app.get("/slot/{which}/edit")
 def edit(request: Request, which: str, s: str):
+    _slot(which)
     entry = _session(s).get(which) or {"policy": empty_policy(), "auto": False}
     return templates.TemplateResponse(request, "form.html", {
         "sid": s, "which": which, "title": SLOTS[which], "policy": entry["policy"], "auto": entry["auto"],
@@ -69,6 +77,7 @@ def edit(request: Request, which: str, s: str):
 
 @app.post("/slot/{which}/save")
 async def save(request: Request, which: str):
+    _slot(which)
     form = await request.form()
     sid = form["s"]
     names, limits, deducts = (form.getlist(k) for k in ("cov_name", "cov_limit", "cov_deductible"))

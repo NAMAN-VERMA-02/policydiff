@@ -119,6 +119,10 @@ def compare_policies(old, new):
         level, detail = result
         add(level, "Premium is higher" if level == RED else "Premium is lower", _premium_detail(old["premium"], new["premium"], detail))
 
+    for side, policy in (("old", old), ("new", new)):
+        if not policy["coverages"]:
+            add(RED, f"No coverages were found on the {side} policy", "Nothing can be compared until they are filled in")
+
     pairs, removed, added = match_items(old["coverages"], new["coverages"], key=lambda c: c["name"])
     unchanged = 0
     for o, n, renamed in pairs:
@@ -137,14 +141,14 @@ def compare_policies(old, new):
     for c in added:
         add(GREEN, f"New coverage: {c['name']}", f"Limit {c['limit'] or 'not shown'}")
 
-    for key, noun, lost, gained in (
-        ("endorsements", "endorsement", RED, GREEN),
-        ("exclusions", "exclusion", GREEN, RED),
+    for key, noun, lost, gained, reworded in (
+        ("endorsements", "endorsement", RED, GREEN, GREY),
+        ("exclusions", "exclusion", GREEN, RED, RED),
     ):
         pairs, removed, added = match_items(old[key], new[key])
         for o, n, renamed in pairs:
             if renamed:
-                add(GREY, f"Wording changed on a {noun}", f"\"{o}\" is now \"{n}\"")
+                add(reworded, f"Wording changed on {'an' if noun[0] in 'aeiou' else 'a'} {noun}", f"\"{o}\" is now \"{n}\"" + (" (please check)" if reworded == RED else ""))
         for item in removed:
             add(lost, f"{noun.capitalize()} removed: {item}")
         for item in added:

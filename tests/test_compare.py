@@ -1,7 +1,7 @@
 import copy
 
-from app.compare import compare_amount, compare_policies, match_items, normalize_name
-from app.models import clean_policy
+from app.compare import RED, compare_amount, compare_policies, match_items, normalize_name
+from app.models import clean_policy, empty_policy
 
 BASE = clean_policy({
     "named_insured": "Maple Street Bakery LLC", "policy_number": "GL-100", "carrier": "Acme Mutual",
@@ -104,14 +104,14 @@ def test_new_exclusion_red_and_removed_exclusion_green():
 
 def test_missing_sections_on_new_policy():
     report = compare_policies(BASE, renewal(coverages=[], endorsements=[], exclusions=[]))
-    assert len(titles(report, "red")) == 3 + 2
+    assert len(titles(report, "red")) == 1 + 3 + 2
     assert titles(report, "green") == ["Exclusion removed: Pollution"]
 
 
 def test_missing_sections_on_old_policy():
     old = clean_policy({"named_insured": "Maple Street Bakery LLC"})
     report = compare_policies(old, BASE)
-    assert titles(report, "red") == ["New exclusion: Pollution", "Premium is higher"]
+    assert titles(report, "red") == ["No coverages were found on the old policy", "New exclusion: Pollution", "Premium is higher"]
     assert "New coverage: General Liability" in titles(report, "green")
 
 
@@ -171,3 +171,17 @@ def test_match_items_pairs_each_item_once():
 
 def test_normalize_name():
     assert normalize_name("Bus. Personal Property & Equipment!") == "bus personal property equipment"
+
+
+def test_two_empty_policies_are_not_an_all_clear():
+    report = compare_policies(empty_policy(), empty_policy())
+    assert [c.level for c in report["changes"]] == [RED, RED]
+    assert report["summary"][0].startswith("2 changes")
+
+
+def test_different_exclusion_is_not_a_small_wording_change():
+    old, new = empty_policy(), empty_policy()
+    old["coverages"] = new["coverages"] = [{"name": "General Liability", "limit": "1M", "deductible": ""}]
+    old["exclusions"], new["exclusions"] = ["Exclusion - Designated Work"], ["Exclusion - Designated Operations"]
+    change = compare_policies(old, new)["changes"][0]
+    assert change.level == RED and change.title == "Wording changed on an exclusion"

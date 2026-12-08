@@ -13,7 +13,7 @@ from .models import POLICY_SCHEMA, clean_policy, empty_policy
 MODEL = "claude-sonnet-5-5"
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
 MAX_TEXT_CHARS = 120_000
-MAX_SCAN_PAGES = 8
+MAX_SCAN_PAGES = 20
 MIN_CHARS_PER_PAGE = 200
 
 PROMPT = (

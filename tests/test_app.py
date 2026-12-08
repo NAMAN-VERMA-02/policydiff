@@ -67,3 +67,7 @@ def test_upload_without_extractor_explains_manual_entry(monkeypatch):
 def test_result_without_both_policies_goes_home(client):
     page = client.get("/result?s=nothing-here")
     assert "Compare two policies" in page.text
+
+
+def test_unknown_slot_is_404_not_a_crash(client):
+    assert client.get("/slot/nope/edit", params={"s": "x"}).status_code == 404
