@@ -1,7 +1,9 @@
+import asyncio
 from datetime import date
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -71,7 +73,7 @@ async def upload(which: str, s: str = Form(...), file: UploadFile = File(...)):
     if not data or len(data) > MAX_UPLOAD:
         return _home(s, "bad_file")
     try:
-        policy, warnings = extractor.extract(data)
+        policy, warnings = await run_in_threadpool(extractor.extract, data)
     except ExtractionError:
         return _home(s, "bad_file")
     except Exception:
@@ -93,12 +95,8 @@ async def email_intake(s: str = Form(...), file: UploadFile = File(...)):
     pdfs = intake.pdf_attachments(raw) if len(raw) <= MAX_UPLOAD else []
     if not pdfs:
         return _home(s, "no_attachment")
-    read = []
-    for data in pdfs[:2]:
-        try:
-            read.append(extractor.extract(data))
-        except Exception:
-            continue
+    results = await asyncio.gather(*(run_in_threadpool(extractor.extract, data) for data in pdfs[:2]), return_exceptions=True)
+    read = [r for r in results if not isinstance(r, Exception)]
     if not read:
         return _home(s, "read_failed")
     notes = [f"The email had {len(pdfs)} PDF attachments; only the first two were read."] if len(pdfs) > 2 else []

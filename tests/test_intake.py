@@ -69,3 +69,16 @@ def test_email_with_one_pdf_fills_the_first_empty_slot(monkeypatch):
     assert "Check or edit" in client.get("/", params={"s": sid}).text
     page = client.post("/email", data={"s": sid}, files={"file": ("y.eml", eml(("b.pdf", text_pdf(["NEWER " + FILLER]))))})
     assert 'value="01/01/2026"' in page.text and "New policy" in page.text
+
+
+def test_one_unreadable_attachment_does_not_lose_the_other(monkeypatch):
+    class OneBreaks(DatedByContent):
+        def extract(self, data):
+            if b"BROKEN" in data:
+                raise RuntimeError("read failed")
+            return super().extract(data)
+
+    client, sid = start(monkeypatch, OneBreaks())
+    raw = eml(("a.pdf", text_pdf(["BROKEN " + FILLER])), ("b.pdf", text_pdf([FILLER])))
+    page = client.post("/email", data={"s": sid}, files={"file": ("x.eml", raw)})
+    assert 'value="01/01/2025"' in page.text

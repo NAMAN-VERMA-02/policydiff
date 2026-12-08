@@ -15,7 +15,7 @@ $env:GEMINI_API_KEY = "..."      # needed only for reading photos and PDFs (ANTH
 
 Open http://127.0.0.1:8000. Without a key the app still works through **Enter manually**. For a key-free demo of the upload path, set `POLICYDIFF_EXTRACTOR=fake` (uploads return a fixed sample policy, or the contents of a JSON file).
 
-Tests: `.venv\Scripts\python -m pytest` (76 tests, all offline).
+Tests: `.venv\Scripts\python -m pytest` (77 tests, all offline).
 
 ## How it works
 
