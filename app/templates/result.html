@@ -40,5 +40,6 @@
 {% if not report.changes %}<p class="center">These two policies match on everything we compared.</p>{% endif %}
 {% if report.unchanged_coverages %}<p class="muted center">{{ report.unchanged_coverages }} coverage{{ "" if report.unchanged_coverages == 1 else "s" }} stayed exactly the same.</p>{% endif %}
 
+<a class="button secondary" href="/report?s={{ sid }}&print=1">Download check report (PDF)</a>
 <p class="muted small">Compared: {{ old.named_insured or "old policy" }} ({{ old.effective_date }} to {{ old.expiry_date }}) with {{ new.named_insured or "new policy" }} ({{ new.effective_date }} to {{ new.expiry_date }}). Always check against the original documents before advising a client.</p>
 {% endblock %}

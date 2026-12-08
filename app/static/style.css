@@ -42,3 +42,14 @@ input, textarea { width: 100%; min-height: 48px; padding: 10px 12px; border: 1px
 .warning h2 { margin: 0 0 8px; font-size: 1.1rem; }
 .warning ul { margin: 0 0 8px; padding-left: 20px; }
 .warning p { margin: 0; }
+.ids { width: 100%; border-collapse: collapse; margin: 12px 0 20px; }
+.ids th, .ids td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.change { border-left: 6px solid; padding: 8px 12px; margin: 8px 0; break-inside: avoid; }
+.change.red { border-color: var(--red); background: var(--red-bg); }
+.change.green { border-color: var(--green); background: var(--green-bg); }
+.change.grey { border-color: var(--grey); background: var(--grey-bg); }
+@media print {
+  .noprint, .back { display: none; }
+  body { background: #fff; font-size: 12pt; }
+  .change, .warning, .note { -webkit-print-color-adjust: exact; print-color-adjust: exact; break-inside: avoid; }
+}

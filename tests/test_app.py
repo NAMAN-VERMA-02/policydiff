@@ -1,6 +1,7 @@
 import json
 import re
 import time
+from datetime import date
 
 import pytest
 from fastapi.testclient import TestClient
@@ -108,3 +109,18 @@ def test_cut_off_read_shows_a_yellow_warning_on_the_result(client, monkeypatch):
     client.post("/slot/new/save", data={"s": sid, "named_insured": "X", "cov_name": ["GL"], "cov_limit": ["1M"], "cov_deductible": [""]})
     result = client.get(f"/result?s={sid}").text
     assert "This check may be incomplete" in result and "Old policy: Only the first 20 of 31 pages were read." in result
+
+
+def test_report_page_has_date_identifiers_every_change_and_the_note(client):
+    sid = re.search(r'name="s" value="([\w-]+)"', client.get("/").text).group(1)
+    for which, premium, limit in (("old", "$4,000", "$1,000,000"), ("new", "$5,000", "$500,000")):
+        client.post(f"/slot/{which}/save", data={
+            "s": sid, "named_insured": "Maple Street Bakery LLC", "policy_number": f"P-{which}", "premium": premium,
+            "cov_name": ["General Liability"], "cov_limit": [limit], "cov_deductible": [""], "exclusions": "Mold"})
+    html = client.get(f"/report?s={sid}").text
+    assert "Created " in html and str(date.today().year) in html
+    assert "P-old" in html and "P-new" in html and "Maple Street Bakery LLC" in html
+    assert "RED: needs attention</strong> &mdash; Lower limit: General Liability" in html
+    assert "RED: needs attention</strong> &mdash; Premium is higher" in html
+    assert "check against the original documents" in html
+    assert "window.print()" not in html.split("</div>", 1)[1] and "window.print();" in client.get(f"/report?s={sid}&print=1").text

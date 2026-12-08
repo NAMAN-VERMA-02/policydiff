@@ -1,3 +1,4 @@
+from datetime import date
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
@@ -113,8 +114,20 @@ def result(request: Request, s: str):
     session = _session(s)
     if "old" not in session or "new" not in session:
         return _home(s)
-    report = compare_policies(session["old"]["policy"], session["new"]["policy"])
+    return _comparison(request, s, session, "result.html")
+
+
+@app.get("/report")
+def report(request: Request, s: str, print: int = 0):
+    session = _session(s)
+    if "old" not in session or "new" not in session:
+        return _home(s)
+    return _comparison(request, s, session, "report.html", today=date.today().strftime("%B %d, %Y").replace(" 0", " "), autoprint=bool(print))
+
+
+def _comparison(request, sid, session, template, **extra):
     warnings = [f"{SLOTS[k]}: {w}" for k in SLOTS for w in session[k].get("warnings", [])]
-    return templates.TemplateResponse(request, "result.html", {
-        "sid": s, "report": report, "old": session["old"]["policy"], "new": session["new"]["policy"], "warnings": warnings,
+    return templates.TemplateResponse(request, template, {
+        "sid": sid, "report": compare_policies(session["old"]["policy"], session["new"]["policy"]),
+        "old": session["old"]["policy"], "new": session["new"]["policy"], "warnings": warnings, **extra,
     })

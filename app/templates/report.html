@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Policy check report{% endblock %}
+{% block body %}
+<div class="noprint">
+  <a class="back" href="/result?s={{ sid }}">&larr; Back to the result</a>
+  <button class="button" type="button" onclick="window.print()">Save as PDF or print</button>
+  <p class="muted small">In the window that opens, choose &ldquo;Save as PDF&rdquo; as the printer.</p>
+</div>
+
+<h1>Policy check report</h1>
+<p class="muted">Created {{ today }}</p>
+
+<table class="ids">
+  <tr><th></th><th>Old policy</th><th>New policy</th></tr>
+  {% for label, key in [("Insured", "named_insured"), ("Insurance company", "carrier"), ("Policy number", "policy_number"), ("Starts", "effective_date"), ("Ends", "expiry_date"), ("Premium", "premium")] %}
+  <tr><th>{{ label }}</th><td>{{ old[key] or "not shown" }}</td><td>{{ new[key] or "not shown" }}</td></tr>
+  {% endfor %}
+</table>
+
+{% if warnings %}
+<section class="warning">
+  <h2>This check may be incomplete</h2>
+  <ul>{% for w in warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+<h2>Result</h2>
+{% for line in report.summary %}<p>{{ line }}</p>{% endfor %}
+
+{% set labels = {"red": "RED: needs attention", "green": "GREEN: better for the client", "grey": "GREY: wording only"} %}
+{% for level in ["red", "green", "grey"] %}
+  {% for c in report.changes if c.level == level %}
+  <div class="change {{ level }}"><strong>{{ labels[level] }}</strong> &mdash; {{ c.title }}{% if c.detail %}<br><span>{{ c.detail }}</span>{% endif %}</div>
+  {% endfor %}
+{% endfor %}
+{% if not report.changes %}<p>Nothing was different in what was compared.</p>{% endif %}
+{% if report.unchanged_coverages %}<p class="muted">{{ report.unchanged_coverages }} coverage{{ "" if report.unchanged_coverages == 1 else "s" }} stayed exactly the same.</p>{% endif %}
+
+<p class="note">This comparison was made by software from what was read or typed from the two documents. Always check against the original documents before advising a client.</p>
+{% if autoprint %}<script>window.print();</script>{% endif %}
+{% endblock %}
