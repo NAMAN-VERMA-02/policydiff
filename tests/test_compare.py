@@ -31,7 +31,7 @@ def test_identical_policies_have_no_changes():
     report = compare_policies(BASE, copy.deepcopy(BASE))
     assert report["changes"] == []
     assert report["unchanged_coverages"] == 3
-    assert report["summary"][0] == "Nothing needs your attention."
+    assert report["summary"][0] == "We found nothing to flag."
 
 
 def test_renewal_with_only_new_dates_is_quiet():

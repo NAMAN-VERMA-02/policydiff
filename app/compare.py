@@ -171,7 +171,7 @@ def summarize(changes):
         first = f"{_count(len(red), 'change')} need{'s' if len(red) == 1 else ''} your attention."
         second = "Most important: " + red[0].title.lower() + (f" ({red[0].detail})." if red[0].detail else ".")
     else:
-        first = "Nothing needs your attention."
-        second = "No cover was reduced and nothing got more expensive."
+        first = "We found nothing to flag."
+        second = "Nothing we could compare looks worse, but we only see what was read from the files."
     third = f"{_count(len(green), 'change')} in the client's favour, {_count(len(grey), 'small wording change')}."
     return [first, second, third]

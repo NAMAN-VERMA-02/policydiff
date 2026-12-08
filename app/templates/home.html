@@ -6,6 +6,7 @@
 {% if notice == "no_key" %}<p class="note">Reading files isn't switched on yet. You can still use <strong>Enter manually</strong>.</p>{% endif %}
 {% if notice == "bad_file" %}<p class="note">We couldn't open that file. Try a clear photo or a PDF, or enter it manually.</p>{% endif %}
 {% if notice == "read_failed" %}<p class="note">We couldn't read that file just now. Please try again or enter it manually.</p>{% endif %}
+{% if can_read_files %}<p class="note">Uploaded files are sent to an outside AI service to be read. Do not upload anything you may not share.</p>{% endif %}
 
 <div class="slots">
 {% for key, label in slots.items() %}
