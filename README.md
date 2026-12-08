@@ -42,7 +42,7 @@ flowchart LR
 
 ## Accuracy eval
 
-`eval/run_eval.py` scores extraction against hand-labelled public documents in `eval/specimens/`, with labels in `eval/labels/`. Labels were made by reading the documents (the page images where the text layer was ambiguous), not by running the extractor.
+`eval/run_eval.py` scores extraction against hand-labelled public documents in `eval/specimens/`, with labels in `eval/labels/`. Labels were made by reading the documents (the page images where the text layer was ambiguous), not by running the extractor. The PDFs themselves are not in this repo (they belong to their publishers); the label files name each source file, so download them into `eval/specimens/` to re-run the eval.
 
 | Document | What it is |
 |---|---|
