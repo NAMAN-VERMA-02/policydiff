@@ -15,7 +15,7 @@ $env:GEMINI_API_KEY = "..."      # needed only for reading photos and PDFs (ANTH
 
 Open http://127.0.0.1:8000. Without a key the app still works through **Enter manually**. For a key-free demo of the upload path, set `POLICYDIFF_EXTRACTOR=fake` (uploads return a fixed sample policy, or the contents of a JSON file).
 
-Tests: `.venv\Scripts\python -m pytest` (70 tests, all offline).
+Tests: `.venv\Scripts\python -m pytest` (75 tests, all offline).
 
 ## How it works
 
@@ -39,6 +39,10 @@ flowchart LR
    - Coverages, endorsements and exclusions are matched by normalized name (case, punctuation and filler words like "coverage" ignored). A short synonym list (for example Contents = Personal Property, GL = General Liability, Med Pay = Medical Payments) is applied first. Leftovers that are 80% similar are treated as a rename. Both kinds show in grey as "Matched as the same coverage" with the two names, and their values are still compared.
    - Red: lower limit, higher deductible, higher premium, dropped coverage, removed endorsement, new exclusion, different insured, a gap between the old end date and the new start date, or a figure that can't be compared (shown as "please check"). Green: the opposite. Grey: renames, new policy number.
    - The summary is three plain lines. Red items are listed first, premium last within red.
+
+## Email intake
+
+Save a forwarded carrier email as an `.eml` file and add it on the home page. `app/intake.py` pulls out its PDF attachments with Python's standard `email` module (including PDFs inside a forwarded email); there is no mail server and nothing watches an inbox. Two PDFs go to Old and New, the one with the earlier start date as Old, and if the dates can't be read the page says to check the order. One PDF goes to the first empty slot. Only the first two PDFs are read, and a warning says when more were attached. Everything then goes through the same editable form.
 
 ## Check report
 

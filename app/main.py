@@ -6,8 +6,8 @@ from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import store
-from .compare import compare_policies
+from . import intake, store
+from .compare import compare_policies, parse_date
 from .extract import ExtractionError, get_extractor
 from .models import clean_policy, empty_policy
 
@@ -80,6 +80,42 @@ async def upload(which: str, s: str = Form(...), file: UploadFile = File(...)):
     session[which] = {"policy": policy, "auto": True, "warnings": warnings}
     store.save(s, session)
     return RedirectResponse(f"/slot/{which}/edit?s={s}", status_code=303)
+
+
+@app.post("/email")
+async def email_intake(s: str = Form(...), file: UploadFile = File(...)):
+    session = _session(s)
+    extractor = get_extractor()
+    raw = await file.read(MAX_UPLOAD + 1)
+    if extractor is None:
+        return _home(s, "no_key")
+    pdfs = intake.pdf_attachments(raw) if len(raw) <= MAX_UPLOAD else []
+    if not pdfs:
+        return _home(s, "no_attachment")
+    read = []
+    for data in pdfs[:2]:
+        try:
+            read.append(extractor.extract(data))
+        except Exception:
+            continue
+    if not read:
+        return _home(s, "read_failed")
+    notes = [f"The email had {len(pdfs)} PDF attachments; only the first two were read."] if len(pdfs) > 2 else []
+    if len(read) == 1:
+        slots = ["old" if "old" not in session else "new"]
+    else:
+        slots = ["old", "new"]
+        dates = [parse_date(policy["effective_date"]) for policy, _ in read]
+        if all(dates) and dates[0] > dates[1]:
+            read.reverse()
+        elif not all(dates):
+            notes.append("Check which of these is the old policy and which is the new one: they are in the order they were attached.")
+    for which, (policy, warnings) in zip(slots, read):
+        if not policy["coverages"]:
+            warnings = warnings + ["Nothing that looks like a coverage was read from this file."]
+        session[which] = {"policy": policy, "auto": True, "warnings": warnings + notes}
+    store.save(s, session)
+    return RedirectResponse(f"/slot/{slots[0]}/edit?s={s}", status_code=303)
 
 
 @app.get("/slot/{which}/edit")

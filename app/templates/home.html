@@ -5,6 +5,7 @@
 
 {% if notice == "no_key" %}<p class="note">Reading files isn't switched on yet. You can still use <strong>Enter manually</strong>.</p>{% endif %}
 {% if notice == "bad_file" %}<p class="note">We couldn't open that file. Try a clear photo or a PDF, or enter it manually.</p>{% endif %}
+{% if notice == "no_attachment" %}<p class="note">We found no PDF in that email. Forward the carrier email with its policy PDFs attached.</p>{% endif %}
 {% if notice == "read_failed" %}<p class="note">We couldn't read that file just now. Please try again or enter it manually.</p>{% endif %}
 {% if can_read_files %}<p class="note">Uploaded files are sent to an outside AI service to be read. Do not upload anything you may not share.</p>{% endif %}
 
@@ -30,6 +31,19 @@
   </section>
 {% endfor %}
 </div>
+
+{% if can_read_files %}
+<section class="card">
+  <h2>Have the carrier&rsquo;s email?</h2>
+  <p class="muted">Save the email as an .eml file and add it here. We take the PDF attachments, put the older policy first, and show you what was read to check.</p>
+  <form method="post" action="/email" enctype="multipart/form-data" class="upload">
+    <input type="hidden" name="s" value="{{ sid }}">
+    <label class="button secondary" for="file-email">Add an email (.eml)</label>
+    <input id="file-email" class="visually-hidden" type="file" name="file" accept=".eml,message/rfc822" required>
+    <p class="muted busy" hidden>Reading the attachments&hellip; this can take a couple of minutes.</p>
+  </form>
+</section>
+{% endif %}
 
 {% if policies.get("old") and policies.get("new") %}
   <a class="button big" href="/result?s={{ sid }}">Compare these policies</a>
