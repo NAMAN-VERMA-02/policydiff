@@ -16,11 +16,6 @@ POLICY = {
 }
 
 
-@pytest.fixture(autouse=True)
-def database(monkeypatch, tmp_path):
-    monkeypatch.setenv("POLICYDIFF_DB", str(tmp_path / "test.sqlite3"))
-
-
 @pytest.fixture
 def client(monkeypatch):
     monkeypatch.setenv("POLICYDIFF_EXTRACTOR", "fake")
