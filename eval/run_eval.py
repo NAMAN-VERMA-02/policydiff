@@ -73,7 +73,7 @@ def main(live):
         label = clean_policy_keep_none(meta["policy"])
         data = (ROOT / "specimens" / meta["file"]).read_bytes()
         if live:
-            results[path.stem] = score_live(label, extractor.extract(data))
+            results[path.stem] = score_live(label, extractor.extract(data)[0])
         else:
             content = build_content(data)
             if content[0]["type"] != "text":

@@ -69,11 +69,14 @@ async def upload(which: str, s: str = Form(...), file: UploadFile = File(...)):
     if not data or len(data) > MAX_UPLOAD:
         return _home(s, "bad_file")
     try:
-        session[which] = {"policy": extractor.extract(data), "auto": True}
+        policy, warnings = extractor.extract(data)
     except ExtractionError:
         return _home(s, "bad_file")
     except Exception:
         return _home(s, "read_failed")
+    if not policy["coverages"]:
+        warnings = warnings + ["Nothing that looks like a coverage was read from this file."]
+    session[which] = {"policy": policy, "auto": True, "warnings": warnings}
     store.save(s, session)
     return RedirectResponse(f"/slot/{which}/edit?s={s}", status_code=303)
 
@@ -84,6 +87,7 @@ def edit(request: Request, which: str, s: str):
     entry = _session(s).get(which) or {"policy": empty_policy(), "auto": False}
     return templates.TemplateResponse(request, "form.html", {
         "sid": s, "which": which, "title": SLOTS[which], "policy": entry["policy"], "auto": entry["auto"],
+        "warnings": entry.get("warnings", []),
     })
 
 
@@ -98,7 +102,8 @@ async def save(request: Request, which: str):
     raw["coverages"] = [{"name": n, "limit": l, "deductible": d} for n, l, d in zip(names, limits, deducts)]
     for key in ("endorsements", "exclusions"):
         raw[key] = form.get(key, "").splitlines()
-    session[which] = {"policy": clean_policy(raw), "auto": False}
+    kept = session.get(which, {}).get("warnings", [])
+    session[which] = {"policy": clean_policy(raw), "auto": False, "warnings": kept}
     store.save(sid, session)
     return _home(sid)
 
@@ -109,6 +114,7 @@ def result(request: Request, s: str):
     if "old" not in session or "new" not in session:
         return _home(s)
     report = compare_policies(session["old"]["policy"], session["new"]["policy"])
+    warnings = [f"{SLOTS[k]}: {w}" for k in SLOTS for w in session[k].get("warnings", [])]
     return templates.TemplateResponse(request, "result.html", {
-        "sid": s, "report": report, "old": session["old"]["policy"], "new": session["new"]["policy"],
+        "sid": s, "report": report, "old": session["old"]["policy"], "new": session["new"]["policy"], "warnings": warnings,
     })

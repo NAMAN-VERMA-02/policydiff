@@ -15,6 +15,7 @@ GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
 MAX_TEXT_CHARS = 120_000
 MAX_SCAN_PAGES = 20
 MIN_CHARS_PER_PAGE = 200
+MIN_PAGE_TEXT = 20
 
 PROMPT = (
     "Read this insurance policy (declarations, schedules, endorsement lists) and record it with the tool. "
@@ -48,18 +49,43 @@ def _image_block(image):
     return {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": data}}
 
 
+class Blocks(list):
+    """Message content plus warnings about parts of the file that were not read."""
+
+    def __init__(self, items=()):
+        super().__init__(items)
+        self.warnings = []
+
+
 def build_content(data):
-    """Turn an uploaded file into Claude message content: extracted text for text PDFs, images otherwise."""
+    """Turn an uploaded file into message content: extracted text for text PDFs, images otherwise."""
     if data[:5] == b"%PDF-":
         with pdfplumber.open(io.BytesIO(data)) as pdf:
-            text = "\n".join((page.extract_text() or "") for page in pdf.pages)
+            texts = [page.extract_text() or "" for page in pdf.pages]
+            text = "\n".join(texts)
             if len(text.strip()) >= MIN_CHARS_PER_PAGE * len(pdf.pages):
-                return [{"type": "text", "text": text[:MAX_TEXT_CHARS]}]
-            pages = pdf.pages[:MAX_SCAN_PAGES]
-            return [_image_block(p.to_image(resolution=120).original) for p in pages]
+                blocks = Blocks([{"type": "text", "text": text[:MAX_TEXT_CHARS]}])
+                if len(text) > MAX_TEXT_CHARS:
+                    blocks.warnings = [f"Only the first {MAX_TEXT_CHARS:,} characters of this PDF were read; the rest was not."]
+                blank = [str(n) for n, page_text in enumerate(texts, 1) if len(page_text.strip()) < MIN_PAGE_TEXT]
+                if blank:
+                    blocks.warnings += [f"{len(blank)} of {len(texts)} pages had no readable text and were skipped (page {', '.join(blank[:5])}"
+                                        f"{'...' if len(blank) > 5 else ''}). They may be scans."]
+                return blocks
+            blocks = Blocks()
+            for number, page in enumerate(pdf.pages[:MAX_SCAN_PAGES], 1):
+                try:
+                    blocks.append(_image_block(page.to_image(resolution=120).original))
+                except Exception:
+                    blocks.warnings.append(f"Page {number} could not be opened and was skipped.")
+            if not blocks:
+                raise ExtractionError("None of the pages in that PDF could be opened.")
+            if len(pdf.pages) > MAX_SCAN_PAGES:
+                blocks.warnings.append(f"Only the first {MAX_SCAN_PAGES} of {len(pdf.pages)} pages were read.")
+            return blocks
     _register_heif()
     try:
-        return [_image_block(Image.open(io.BytesIO(data)))]
+        return Blocks([_image_block(Image.open(io.BytesIO(data)))])
     except Exception as exc:
         raise ExtractionError("That file isn't a photo or PDF we can open.") from exc
 
@@ -70,7 +96,8 @@ class ClaudeExtractor:
         self.client = anthropic.Anthropic()
 
     def extract(self, data):
-        content = build_content(data) + [{"type": "text", "text": PROMPT}]
+        blocks = build_content(data)
+        content = blocks + [{"type": "text", "text": PROMPT}]
         reply = self.client.messages.create(
             model=MODEL,
             max_tokens=4096,
@@ -80,7 +107,7 @@ class ClaudeExtractor:
         )
         for block in reply.content:
             if block.type == "tool_use":
-                return clean_policy(block.input)
+                return clean_policy(block.input), blocks.warnings
         raise ExtractionError("The reader returned nothing. Please try again or enter the policy manually.")
 
 
@@ -92,7 +119,8 @@ class GeminiExtractor:
 
     def extract(self, data):
         parts = []
-        for block in build_content(data):
+        blocks = build_content(data)
+        for block in blocks:
             if block["type"] == "text":
                 parts.append({"text": block["text"]})
             else:
@@ -109,7 +137,7 @@ class GeminiExtractor:
             time.sleep(3 * 2 ** attempt)
         reply.raise_for_status()
         try:
-            return clean_policy(json.loads(reply.json()["candidates"][0]["content"]["parts"][0]["text"]))
+            return clean_policy(json.loads(reply.json()["candidates"][0]["content"]["parts"][0]["text"])), blocks.warnings
         except (KeyError, IndexError, ValueError) as exc:
             raise ExtractionError("The reader returned nothing. Please try again or enter the policy manually.") from exc
 
@@ -127,9 +155,9 @@ class FakeExtractor:
 
     def extract(self, data):
         try:
-            return clean_policy(json.loads(data))
+            return clean_policy(json.loads(data)), []
         except ValueError:
-            return clean_policy(DEMO)
+            return clean_policy(DEMO), []
 
 
 def get_extractor():

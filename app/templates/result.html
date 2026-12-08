@@ -4,6 +4,13 @@
 <a class="back" href="/?s={{ sid }}">&larr; Back</a>
 {% set lines = report.summary %}
 {% set reds = report.changes|selectattr("level", "equalto", "red")|list %}
+{% if warnings %}
+<section class="warning" role="alert">
+  <h2>This check may be incomplete</h2>
+  <ul>{% for w in warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+  <p>Anything in the part that was not read can show up below as a false &ldquo;removed&rdquo; or &ldquo;new&rdquo; item. Check the original documents.</p>
+</section>
+{% endif %}
 <section class="summary {{ 'is-red' if reds else 'is-green' }}" aria-live="polite">
   <h1>{{ lines[0] }}</h1>
   <p>{{ lines[1] }}</p>

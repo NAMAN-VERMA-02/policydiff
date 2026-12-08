@@ -93,3 +93,18 @@ def test_old_comparisons_are_deleted_after_24_hours():
     store.save(sid, {"old": {"policy": POLICY}})
     assert store.cleanup(now=time.time() + 23 * 3600) == 0 and store.load(sid)
     assert store.cleanup(now=time.time() + 25 * 3600) == 1 and store.load(sid) is None
+
+
+def test_cut_off_read_shows_a_yellow_warning_on_the_result(client, monkeypatch):
+    from app import main
+
+    class Cut:
+        def extract(self, data):
+            return main.clean_policy(POLICY), ["Only the first 20 of 31 pages were read."]
+
+    monkeypatch.setattr(main, "get_extractor", lambda: Cut())
+    sid = re.search(r'name="s" value="([\w-]+)"', client.get("/").text).group(1)
+    client.post("/slot/old/upload", data={"s": sid}, files={"file": ("old.pdf", b"%PDF-")})
+    client.post("/slot/new/save", data={"s": sid, "named_insured": "X", "cov_name": ["GL"], "cov_limit": ["1M"], "cov_deductible": [""]})
+    result = client.get(f"/result?s={sid}").text
+    assert "This check may be incomplete" in result and "Old policy: Only the first 20 of 31 pages were read." in result
