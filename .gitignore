@@ -5,3 +5,4 @@ __pycache__/
 eval/results/live.json
 .claude/
 eval/specimens/
+data/

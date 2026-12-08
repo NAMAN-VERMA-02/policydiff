@@ -1,9 +1,11 @@
 import json
 import re
+import time
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app import store
 from app.main import app
 
 POLICY = {
@@ -11,6 +13,11 @@ POLICY = {
     "coverages": [{"name": "General Liability", "limit": "$1,000,000", "deductible": "$500"}],
     "endorsements": ["Water Backup"], "exclusions": [],
 }
+
+
+@pytest.fixture(autouse=True)
+def database(monkeypatch, tmp_path):
+    monkeypatch.setenv("POLICYDIFF_DB", str(tmp_path / "test.sqlite3"))
 
 
 @pytest.fixture
@@ -60,7 +67,7 @@ def test_upload_without_extractor_explains_manual_entry(monkeypatch):
     monkeypatch.delenv("POLICYDIFF_EXTRACTOR", raising=False)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    page = TestClient(app).post("/slot/old/upload", data={"s": "abc"}, files={"file": ("a.pdf", b"%PDF-")})
+    page = TestClient(app).post("/slot/old/upload", data={"s": store.create()}, files={"file": ("a.pdf", b"%PDF-")})
     assert "Enter manually" in page.text and "isn't switched on" in page.text
 
 
@@ -71,3 +78,18 @@ def test_result_without_both_policies_goes_home(client):
 
 def test_unknown_slot_is_404_not_a_crash(client):
     assert client.get("/slot/nope/edit", params={"s": "x"}).status_code == 404
+
+
+def test_comparison_survives_a_restart_and_unknown_ids_are_refused(client):
+    sid = re.search(r'name="s" value="([\w-]+)"', client.get("/").text).group(1)
+    assert len(sid) >= 22
+    client.post("/slot/old/upload", data={"s": sid}, files={"file": ("old.json", json.dumps(POLICY))})
+    assert "Maple Street Bakery LLC" in TestClient(app).get("/", params={"s": sid}).text
+    assert str(client.get("/slot/old/edit", params={"s": "guess"}).url).endswith("/")
+
+
+def test_old_comparisons_are_deleted_after_24_hours():
+    sid = store.create()
+    store.save(sid, {"old": {"policy": POLICY}})
+    assert store.cleanup(now=time.time() + 23 * 3600) == 0 and store.load(sid)
+    assert store.cleanup(now=time.time() + 25 * 3600) == 1 and store.load(sid) is None

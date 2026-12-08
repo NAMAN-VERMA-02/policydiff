@@ -1,4 +1,3 @@
-import secrets
 from pathlib import Path
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
@@ -6,6 +5,7 @@ from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from . import store
 from .compare import compare_policies
 from .extract import ExtractionError, get_extractor
 from .models import clean_policy, empty_policy
@@ -18,18 +18,27 @@ app = FastAPI(title="policydiff")
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 templates = Jinja2Templates(directory=HERE / "templates")
 
-# shortcut: sessions live in memory, one local user; move to a database if this ever serves more than one agency
-SESSIONS = {}
+
+class UnknownSession(Exception):
+    pass
+
+
+@app.exception_handler(UnknownSession)
+def _unknown_session(request, exc):
+    return RedirectResponse("/", status_code=303)
+
+
+def _session(sid):
+    session = store.load(sid)
+    if session is None:
+        raise UnknownSession
+    return session
 
 
 def _slot(which):
     if which not in SLOTS:
         raise HTTPException(404)
     return which
-
-
-def _session(sid):
-    return SESSIONS.setdefault(sid or secrets.token_urlsafe(6), {})
 
 
 def _home(sid, notice=""):
@@ -39,10 +48,12 @@ def _home(sid, notice=""):
 
 @app.get("/")
 def home(request: Request, s: str = "", notice: str = ""):
-    sid = s if s in SESSIONS else secrets.token_urlsafe(6)
-    session = _session(sid)
+    store.cleanup()
+    session = store.load(s)
+    if session is None:
+        s, session = store.create(), {}
     return templates.TemplateResponse(request, "home.html", {
-        "sid": sid, "slots": SLOTS, "policies": session, "notice": notice,
+        "sid": s, "slots": SLOTS, "policies": session, "notice": notice,
         "can_read_files": get_extractor() is not None,
     })
 
@@ -63,6 +74,7 @@ async def upload(which: str, s: str = Form(...), file: UploadFile = File(...)):
         return _home(s, "bad_file")
     except Exception:
         return _home(s, "read_failed")
+    store.save(s, session)
     return RedirectResponse(f"/slot/{which}/edit?s={s}", status_code=303)
 
 
@@ -80,12 +92,14 @@ async def save(request: Request, which: str):
     _slot(which)
     form = await request.form()
     sid = form["s"]
+    session = _session(sid)
     names, limits, deducts = (form.getlist(k) for k in ("cov_name", "cov_limit", "cov_deductible"))
     raw = {k: form.get(k, "") for k in ("named_insured", "policy_number", "carrier", "effective_date", "expiry_date", "premium")}
     raw["coverages"] = [{"name": n, "limit": l, "deductible": d} for n, l, d in zip(names, limits, deducts)]
     for key in ("endorsements", "exclusions"):
         raw[key] = form.get(key, "").splitlines()
-    _session(sid)[which] = {"policy": clean_policy(raw), "auto": False}
+    session[which] = {"policy": clean_policy(raw), "auto": False}
+    store.save(sid, session)
     return _home(sid)
 
 

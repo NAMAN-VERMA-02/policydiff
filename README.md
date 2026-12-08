@@ -15,7 +15,7 @@ $env:GEMINI_API_KEY = "..."      # needed only for reading photos and PDFs (ANTH
 
 Open http://127.0.0.1:8000. Without a key the app still works through **Enter manually**. For a key-free demo of the upload path, set `POLICYDIFF_EXTRACTOR=fake` (uploads return a fixed sample policy, or the contents of a JSON file).
 
-Tests: `.venv\Scripts\python -m pytest` (62 tests, all offline).
+Tests: `.venv\Scripts\python -m pytest` (64 tests, all offline).
 
 ## How it works
 
@@ -82,7 +82,7 @@ Where it falls short: 5 of the 7 misses in coverage names are the homeowners sam
 
 ## Known limits
 
-- Sessions live in memory; restarting the server forgets them.
+- Comparisons are kept in a local SQLite file (`data/policydiff.sqlite3`, or the path in `POLICYDIFF_DB`) and deleted 24 hours after their last change. Uploaded files themselves are never written to disk. There are no accounts: anyone who has the long link can open that comparison.
 - The Claude extractor has been tested only with a stubbed client. The Gemini one has run live (above) and retries on 429/500/503.
 - Only the first 20 pages of a scanned PDF are read; anything after that is silently missing, and a missing endorsement or exclusion shows up as a false "removed" or "new" item. Check the form against the original.
 - Reading a client policy sends its full text or images to the Gemini or Claude API. Free Gemini API keys may let Google use the content to improve its products (check the current terms); use a paid key or the Claude API before putting real client data through it.
