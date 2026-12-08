@@ -74,7 +74,7 @@ def test_renamed_coverage_is_grey_and_values_still_compared():
         for c in BASE["coverages"]
     ])
     report = compare_policies(BASE, new)
-    assert titles(report, "grey") == ["Coverage was renamed"]
+    assert titles(report, "grey") == ["Matched as the same coverage"]
     assert titles(report, "red") == ["Lower limit: Business Personal Property Coverage"]
 
 
@@ -185,3 +185,21 @@ def test_different_exclusion_is_not_a_small_wording_change():
     old["exclusions"], new["exclusions"] = ["Exclusion - Designated Work"], ["Exclusion - Designated Operations"]
     change = compare_policies(old, new)["changes"][0]
     assert change.level == RED and change.title == "Wording changed on an exclusion"
+
+
+def test_common_coverage_synonyms_are_matched_and_shown_as_matched_as():
+    pairs = [("Contents", "Personal Property"), ("GL", "General Liability"), ("Bodily Injury", "BI"),
+             ("Medical Payments", "Med Pay"), ("Business Personal Property", "Contents Coverage")]
+    for old_name, new_name in pairs:
+        old, new = empty_policy(), empty_policy()
+        old["coverages"] = [{"name": old_name, "limit": "$5,000", "deductible": ""}]
+        new["coverages"] = [{"name": new_name, "limit": "$2,000", "deductible": ""}]
+        changes = {c.title: c for c in compare_policies(old, new)["changes"]}
+        assert changes["Matched as the same coverage"].detail == f'"{old_name}" on the old policy, matched as "{new_name}" on the new one'
+        assert any(title.startswith("Lower limit") for title in changes)
+        assert not any(title.startswith("Coverage dropped") for title in changes)
+
+
+def test_different_coverages_are_not_merged_by_the_synonym_map():
+    assert normalize_name("Property Damage") != normalize_name("Bodily Injury")
+    assert normalize_name("General Liability Aggregate") != normalize_name("General Liability")

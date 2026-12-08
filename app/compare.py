@@ -9,6 +9,17 @@ RED, GREEN, GREY = "red", "green", "grey"
 _NOISE = {"coverage", "coverages", "cov", "limit", "the", "of", "and", "a"}
 _DATE_FORMATS = ("%Y-%m-%d", "%m/%d/%Y", "%m/%d/%y", "%b %d, %Y", "%B %d, %Y", "%d %b %Y", "%m-%d-%Y", "%m-%d-%y")
 _SIMILAR = 0.8
+# Different names for the same coverage; the first name is the one the others are read as.
+# "bi" means bodily injury here: business income is always written out in full.
+_SAME = [
+    ("personal property", "contents", "business personal property", "bpp"),
+    ("general liability", "gl", "cgl", "commercial general liability"),
+    ("bodily injury", "bi"),
+    ("property damage", "pd"),
+    ("medical payments", "med pay", "medpay", "medical expense", "medical expenses", "med exp"),
+    ("workers compensation", "workers comp", "wc", "workmens compensation"),
+]
+_CANONICAL = {name: group[0] for group in _SAME for name in group}
 
 
 @dataclass
@@ -20,7 +31,8 @@ class Change:
 
 def normalize_name(name):
     text = re.sub(r"[^a-z0-9% ]", " ", (name or "").lower().replace("&", " and "))
-    return " ".join(w for w in text.split() if w not in _NOISE)
+    text = " ".join(w for w in text.split() if w not in _NOISE)
+    return _CANONICAL.get(text, text)
 
 
 def _plain(name):
@@ -128,7 +140,7 @@ def compare_policies(old, new):
     for o, n, renamed in pairs:
         before = len(changes)
         if renamed:
-            add(GREY, "Coverage was renamed", f"\"{o['name']}\" is now called \"{n['name']}\"")
+            add(GREY, "Matched as the same coverage", f"\"{o['name']}\" on the old policy, matched as \"{n['name']}\" on the new one")
         for key, label, higher_better in (("limit", "limit", True), ("deductible", "deductible", False)):
             result = compare_amount(o[key], n[key], higher_better)
             if result:
