@@ -25,7 +25,7 @@
 {% for level, heading, hint in groups %}
   {% set items = report.changes|selectattr("level", "equalto", level)|list %}
   {% if items %}
-  <section class="group {{ level }}">
+  <section class="group {{ level }}" style="--i: {{ loop.index }}">
     <h2>{{ heading }} <span class="count">{{ items|length }}</span></h2>
     <p class="muted">{{ hint }}</p>
     <ul>
