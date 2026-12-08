@@ -7,7 +7,7 @@
 {% if notice == "bad_file" %}<p class="note">We couldn't open that file. Try a clear photo or a PDF, or enter it manually.</p>{% endif %}
 {% if notice == "no_attachment" %}<p class="note">We found no PDF in that email. Forward the carrier email with its policy PDFs attached.</p>{% endif %}
 {% if notice == "read_failed" %}<p class="note">We couldn't read that file just now. Please try again or enter it manually.</p>{% endif %}
-{% if can_read_files %}<p class="note">Uploaded files are sent to an outside AI service to be read. Do not upload anything you may not share.</p>{% endif %}
+{% if provider %}<p class="note">Files you add are sent to {{ provider }} under its API terms to be read. We don't save the files, and we delete each comparison 24 hours after you last changed it.{% if "Gemini" in provider %} With a free Google key, Google may use what you send to improve its products; use a billed key for client documents.{% endif %}</p>{% endif %}
 
 <div class="slots">
 {% for key, label in slots.items() %}

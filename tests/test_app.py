@@ -124,3 +124,17 @@ def test_report_page_has_date_identifiers_every_change_and_the_note(client):
     assert "RED: needs attention</strong> &mdash; Premium is higher" in html
     assert "check against the original documents" in html
     assert "window.print()" not in html.split("</div>", 1)[1] and "window.print();" in client.get(f"/report?s={sid}&print=1").text
+
+
+def test_home_page_names_the_ai_provider_and_only_claims_what_the_code_does(monkeypatch):
+    monkeypatch.delenv("POLICYDIFF_EXTRACTOR", raising=False)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    gemini = TestClient(app).get("/").text
+    assert "sent to Google (Gemini) under its API terms" in gemini and "24 hours" in gemini and "free Google key" in gemini
+    monkeypatch.delenv("GEMINI_API_KEY")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "k")
+    claude = TestClient(app).get("/").text
+    assert "sent to Anthropic (Claude) under its API terms" in claude and "free Google key" not in claude
+    monkeypatch.delenv("ANTHROPIC_API_KEY")
+    assert "under its API terms" not in TestClient(app).get("/").text

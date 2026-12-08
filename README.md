@@ -2,7 +2,7 @@
 
 Upload (or type in) an expiring policy and its renewal. Get one calm page that says what changed, with the bad news first.
 
-Private and local: it runs on your machine. The only thing that leaves it is a file you upload, which is sent to the Gemini (or Anthropic) API to be read.
+Private and local: it runs on your machine. The only thing that leaves it is a file you upload, which is sent to the Gemini (or Anthropic) API to be read (see Privacy).
 
 ## Run it
 
@@ -15,7 +15,7 @@ $env:GEMINI_API_KEY = "..."      # needed only for reading photos and PDFs (ANTH
 
 Open http://127.0.0.1:8000. Without a key the app still works through **Enter manually**. For a key-free demo of the upload path, set `POLICYDIFF_EXTRACTOR=fake` (uploads return a fixed sample policy, or the contents of a JSON file).
 
-Tests: `.venv\Scripts\python -m pytest` (75 tests, all offline).
+Tests: `.venv\Scripts\python -m pytest` (76 tests, all offline).
 
 ## How it works
 
@@ -39,6 +39,12 @@ flowchart LR
    - Coverages, endorsements and exclusions are matched by normalized name (case, punctuation and filler words like "coverage" ignored). A short synonym list (for example Contents = Personal Property, GL = General Liability, Med Pay = Medical Payments) is applied first. Leftovers that are 80% similar are treated as a rename. Both kinds show in grey as "Matched as the same coverage" with the two names, and their values are still compared.
    - Red: lower limit, higher deductible, higher premium, dropped coverage, removed endorsement, new exclusion, different insured, a gap between the old end date and the new start date, or a figure that can't be compared (shown as "please check"). Green: the opposite. Grey: renames, new policy number.
    - The summary is three plain lines. Red items are listed first, premium last within red.
+
+## Privacy
+
+What this app does: it never writes an uploaded file to disk, it keeps each comparison (the fields you see, not the file) in a local SQLite file, and it deletes a comparison 24 hours after it was last changed. It has no analytics and does not train anything. Anyone with a comparison's long link can open it while it exists; there are no accounts.
+
+What the AI provider does is the provider's policy, not this app's. The home page says which provider is in use and that the file is sent to it under its API terms. For Google Gemini, its Additional Terms (effective March 23, 2026, read on 9 Dec 2026) say that on unpaid quota, such as a free key, Google uses submitted content to improve its products and human reviewers may read it, and that on a billed Cloud project it does not use prompts or responses to improve its products but logs them for a limited time to detect misuse. Use a billed key for real client documents. I did not check Anthropic's API terms for this README, so read them before using the Claude path with client data.
 
 ## Email intake
 
@@ -93,7 +99,7 @@ Where it falls short: 5 of the 7 misses in coverage names are the homeowners sam
 - Comparisons are kept in a local SQLite file (`data/policydiff.sqlite3`, or the path in `POLICYDIFF_DB`) and deleted 24 hours after their last change. Uploaded files themselves are never written to disk. There are no accounts: anyone who has the long link can open that comparison.
 - The Claude extractor has been tested only with a stubbed client. The Gemini one has run live (above) and retries on 429/500/503.
 - Long or partly unreadable files are read only in part (first 20 pages of a scan, first 120,000 characters of text). The result page then shows a yellow warning, because a missing endorsement or exclusion can look like a false "removed" or "new" item.
-- Reading a client policy sends its full text or images to the Gemini or Claude API. Free Gemini API keys may let Google use the content to improve its products (check the current terms); use a paid key or the Claude API before putting real client data through it.
+- Reading a client policy sends its text or images to the AI provider; see Privacy.
 - The comparison has only been tested on made-up pairs, never on a real expiring and renewal pair from an agency.
 - Coverage synonyms are a short fixed list in `app/compare.py` (Contents / Personal Property, GL, BI, PD, Med Pay, Workers Comp). Any other pair of names for the same coverage shows as one dropped and one new coverage. "BI" is read as bodily injury, never business income.
 - Not legal or professional advice; the result page tells the user to check the original documents.

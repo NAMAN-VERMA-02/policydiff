@@ -91,6 +91,8 @@ def build_content(data):
 
 
 class ClaudeExtractor:
+    provider = "Anthropic (Claude)"
+
     def __init__(self):
         import anthropic
         self.client = anthropic.Anthropic()
@@ -113,6 +115,8 @@ class ClaudeExtractor:
 
 class GeminiExtractor:
     """Same job as ClaudeExtractor through the Gemini REST API (plain httpx, no extra SDK)."""
+
+    provider = "Google (Gemini)"
 
     def __init__(self):
         self.key = os.environ["GEMINI_API_KEY"]

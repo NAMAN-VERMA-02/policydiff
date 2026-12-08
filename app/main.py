@@ -53,9 +53,10 @@ def home(request: Request, s: str = "", notice: str = ""):
     session = store.load(s)
     if session is None:
         s, session = store.create(), {}
+    extractor = get_extractor()
     return templates.TemplateResponse(request, "home.html", {
         "sid": s, "slots": SLOTS, "policies": session, "notice": notice,
-        "can_read_files": get_extractor() is not None,
+        "can_read_files": extractor is not None, "provider": getattr(extractor, "provider", None),
     })
 
 
