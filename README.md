@@ -19,6 +19,9 @@ Tests: `.venv\Scripts\python -m pytest` (77 tests, all offline).
 
 ## How it works
 
+![policydiff pipeline drawn as a circuit board: Upload → Router → LLM extract → Review form → compare.py → Verdict](docs/pipeline.svg)
+
+
 ```mermaid
 flowchart LR
     A[Photo / screenshot / HEIC / PDF] --> B{Text PDF?}
